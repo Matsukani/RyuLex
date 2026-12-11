@@ -1,0 +1,15 @@
+# AGENTS.md — RyuLex
+
+RyuLex is a related repository of the NRDB suite. Its questionnaire resources, RyuTab historical data format and RyuTeX publication tooling have distinct responsibilities. Follow the [central migration plan](https://github.com/Matsukani/nrdb-dev/blob/main/docs/ryulex/MIGRATION.md); do not modify existing research workflows without explicit approval.
+
+## Mandatory suite documentation handoff
+
+Before work, read the current [nrdb-dev AGENTS.md](https://github.com/Matsukani/nrdb-dev/blob/main/AGENTS.md), relevant goals, architecture, milestones and component documentation. Read the local README and relevant sources at the assigned branch.
+
+**Always keep nrdb-dev up to date. A substantive development task is not complete until both this repository's documentation and the corresponding central development records are current.**
+
+- After a local implementation/documentation commit, re-fetch nrdb-dev main. Record the exact branch/commit, affected work IDs, actual verification, limitations and next action in the relevant central documents. Preserve history and other contributors' changes.
+- Under the owner's authorized scope, commit and push the scoped central update, verify the published content and report both commit IDs. Do not claim unverified acceptance.
+- If nrdb-dev is explicitly read-only or authorization/access is unavailable, prepare an exact patch and explicitly report the handoff as pending. Read-only tasks authorize no edits. Never create a branch, force-push, discard others' work or broaden scope to satisfy this rule.
+
+Preserve source data, author attribution, existing project macros and editorial authority. Keep local manuals and command help current; run appropriate tests for behavioral changes. No unrelated migration, external upload or publication is authorized by these instructions.
