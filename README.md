@@ -1,177 +1,84 @@
 # RyuLex
 
-**RyuLex** (Ryukyuan Lexicography) is a framework for the collection, curation, and publication of Ryukyuan–Japanese lexical data.
-
-It provides a unified workflow covering:
-
-- field data collection  
-- structured data curation  
-- dictionary compilation and publication  
-
-The framework is built around a small set of interoperable components.
-
----
+RyuLex (Ryukyuan Lexicography) provides a lexical elicitation resource and
+**RyuTeX**, an integrated downstream publication application of the NRDB suite.
+It produces local, reproducible Ryukyuan–Japanese dictionary proof packages
+(TeX and optionally PDF) from native nrdb-data lexicon snapshots.
 
 ## Overview
 
-RyuLex is organized as a modular pipeline:
-```
-Questionnaire → RyuTab → output layer →
-    ├── RyuTeX (typeset dictionary)
-    └── 日琉言宝 (online database)
-```
-
-Each component can be used independently, but together they form a complete lexicographic workflow.
-
----
-
-## Components
-
-### 1. Questionnaire
-
-A lexical elicitation questionnaire for Ryukyuan languages.
-
-- structured by semantic fields  
-- includes example sentences  
-- designed for fieldwork use  
-- adaptable depending on context  
-
-The questionnaire facilitates the systematic collection of lexical and usage data.
-
----
-
-### 2. RyuTab
-
-**RyuTab** (Ryukyuan Tabular Schema) is the data model used to structure lexical data.
-
-- relational model (entry / meaning / example)  
-- Excel-based editing format  
-- minimal markup system  
-- strict separation of gloss and semantic description  
-
-RyuTab enables consistent data curation and compatibility with downstream tools.
-
-RyuTab is also the data model implemented in the online platform **『日琉言宝』**
-(Lexical Treasures of the Japonic Languages, https://kikigengo.ninjal.ac.jp/nrdb/),
-where it is used for data registration and online publication.
-
-This allows RyuTab data to be published not only as typeset dictionaries (via RyuTeX),
-but also as structured, searchable online lexical databases.
-
-(The conversion tools for the platform are implemented within 日琉言宝 and are not part of RyuLex.)
-
----
-
-### 3. tools
-
-Tools for transforming RyuTab data into publication formats.
-
-#### tab2tex.py
-
-- converts RyuTab Excel data into TeX source  
-- generates:
-  - dictionary entries  
-  - reverse index  
-- applies:
-  - orthography normalization  
-  - markup processing  
-  - gojūon-based sorting  
-
-These tools bridge the gap between structured data and typeset output.
-
----
-
-### 4. RyuTeX
-
-**RyuTeX** is a LaTeX template for producing Ryukyuan–Japanese dictionaries.
-
-- book-format output  
-- two-column dictionary layout  
-- Japanese typography via `luatexja`  
-- fully automated integration with RyuTab data  
-
-RyuTeX handles the typesetting and publication stage.
-
-RyuTeX represents one possible publication path within the RyuLex framework, focused on print-oriented output.
-
----
-
-## Design principles
-
-RyuLex is based on the following principles:
-
-- **Separation of concerns**  
-  data collection, structuring, and publication are handled by distinct components
-
-- **Structured data over ad hoc annotation**  
-  lexical data are stored in a normalized format (RyuTab)
-
-- **Minimal but expressive markup**  
-  only essential markup conventions are used
-
-- **Practical workflow**  
-  Excel-based editing is used to lower the barrier to data creation
-
-- **Reproducibility**  
-  outputs are generated automatically from structured data
-
-- **Extensibility**  
-  The framework is designed to be compatible with **UniCog**, a cognate linking framework for Ryukyuan languages,  
-  allowing lexical data from independent datasets to be connected and integrated for comparative analysis.
-
----
-
-## Scope
-
-RyuLex is designed primarily for:
-
-- Ryukyuan language documentation  
-- dialect lexicography  
-- bilingual dictionary compilation  
-
-However, the framework can be adapted to other Japanese dialect lexicographic projects.
-
----
-
-## Principles
-
-RyuLex is conceived as a set of interoperable components centered on a shared data model
-and adopts a deliberately constrained design.
-
-Rather than attempting to accommodate all possible types of information,  
-it focuses on the core components of lexical description:
-
-- form  
-- meaning  
-- usage  
-- phonology  
-
-This constraint ensures structural consistency, comparability, and long-term usability of the data.
-
----
-
-## Repository structure
-```
-RyuLex/
-├── Questionnaire/ # Lexical elicitation questionnaire (fieldwork tool)
-├── RyuTab/ # Data model (schema, documentation, samples)
-├── RyuTeX/ # LaTeX template for dictionary publication
-├── tools/ # Conversion and utility scripts (e.g. tab2tex.py)
-└── README.md # This file
+```text
+Questionnaire / research workbook
+             |
+         nrdb-data  (semantic contracts, validation, canonical snapshots)
+             |
+      +------+------+
+      |             |
+   RyuTeX          NRDB (separately authorized online publication)
+  TeX / PDF
 ```
 
----
+RyuTeX depends on nrdb-data; nrdb-data does not depend on RyuTeX.
+Fflow may invoke RyuTeX as an optional workflow capability (planned RY.5).
+Neither local generation nor compilation requires the online NRDB platform.
+The research owner controls data, presentation settings, template and rights.
+A proof package does not certify scientific accuracy or permission to publish.
 
-## License
+The [Questionnaire](Questionnaire/README.md) remains an independent fieldwork
+resource. [RyuTab](RyuTab/README.md) is the historical predecessor of native
+lexicon contracts, not a second active semantic model. The original Excel
+[tab2tex](tools/tab2tex/README.md) and [RyuTeX demonstration](RyuTeX/README.md)
+remain as migration references and existing workflow compatibility evidence.
 
-Each component of RyuLex is released under the MIT License unless otherwise specified.
+## Installation and use
 
-(The license applies to code and templates.  
-Lexical data themselves are subject to their respective data licenses.)
+Python 3.11+; install the known local nrdb-data checkout into the same
+environment first (do not fetch a namesake from a public package registry).
 
----
+```bash
+python -m pip install -e ~/nrdb-data
+python -m pip install -e ~/RyuLex
+ryutex build --help
+```
 
-## Author
+From a research repository, after preparing a publication TOML:
 
-Kenan Celik  
-https://researchmap.jp/miyako
+```bash
+ryutex build DATASET --version latest --settings kumiban/kumiban.toml
+ryutex build DATASET --version v001 --settings kumiban/kumiban.toml --entries --reverse --pdf
+```
+
+Or use an explicit native snapshot path:
+
+```bash
+ryutex build --snapshot data/snapshots/v001 --settings kumiban/kumiban.toml
+```
+
+Default builds contain forward entries; select reverse only with
+`--reverse`, or both with `--entries --reverse`. TeX-only builds require no
+local TeX installation. PDF compilation uses locally installed LuaLaTeX.
+Outputs default to the settings directory's `build/SNAPSHOT_ID/` and refuse
+replacement unless explicitly requested and the existing package is unchanged.
+
+See [publication settings, build details and limitations](docs/kumiban.md)
+and the [central migration plan](https://github.com/Matsukani/nrdb-dev/blob/main/docs/ryulex/MIGRATION.md).
+RY.1–3 implementation precedes real-dictionary parity checks (RY.4) and
+consumer adoption (RY.5). Existing projects and their snapshots are unchanged.
+
+## Development
+
+```bash
+python -m pip install pytest
+python -m pytest -q tests
+RYUTEX_TEST_PDF=1 python -m pytest -q tests -k test_pdf
+```
+
+The tests create synthetic snapshots using the installed nrdb-data API.
+See [implementation notes](docs/IMPLEMENTATION.md) for provenance and checks.
+
+## License and author
+
+MIT for code and templates unless otherwise specified. Dictionary data,
+references, and generated dictionary content retain their own rights.
+
+Kenan Celik — https://researchmap.jp/miyako

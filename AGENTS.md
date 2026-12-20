@@ -1,6 +1,6 @@
 # AGENTS.md — RyuLex
 
-RyuLex is a related repository of the NRDB suite. Its questionnaire resources, RyuTab historical data format and RyuTeX publication tooling have distinct responsibilities. Follow the [central migration plan](https://github.com/Matsukani/nrdb-dev/blob/main/docs/ryulex/MIGRATION.md); do not modify existing research workflows without explicit approval.
+RyuLex owns RyuTeX, an officially integrated optional downstream publication application of the NRDB suite; the seven-core scope remains unchanged. Its questionnaire resources, RyuTab historical data format and RyuTeX publication tooling have distinct responsibilities. Follow the [central migration plan](https://github.com/Matsukani/nrdb-dev/blob/main/docs/ryulex/MIGRATION.md); do not modify existing research workflows without explicit approval.
 
 ## Mandatory suite documentation handoff
 

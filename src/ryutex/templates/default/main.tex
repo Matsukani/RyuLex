@@ -1,0 +1,35 @@
+% !TEX program = lualatex
+% Generic RyuTeX proof template, adapted from Yabu and RyuLex (MIT).
+\documentclass[lualatex,ja=standard,enablejfam=true,base=11pt]{bxjsbook}
+\input{settings/typesetting}
+\geometry{paper=a4paper,top=22mm,bottom=22mm,left=22mm,right=22mm,includehead,includefoot}
+\setlength{\headheight}{19pt}
+\setlength{\columnsep}{6mm}
+\usepackage{etoolbox,graphicx,multicol,fancyhdr,pxrubrica}
+\input{settings/d_commands}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\rightmark}
+\fancyhead[RO]{\leftmark}
+\fancyfoot[LE,RO]{\thepage}
+\input{document.tex}
+\begin{document}
+\frontmatter
+\maketitle
+\IfFileExists{chapters/frontmatter.tex}{\input{chapters/frontmatter}}{}
+\mainmatter
+\IfFileExists{entries.tex}{%
+  \chapter*{方言・日本語}
+  \begin{multicols*}{2}
+  \input{entries}
+  \end{multicols*}
+}{}
+\IfFileExists{reverse.tex}{%
+  \chapter*{日本語・方言}
+  \begin{multicols*}{2}
+  \input{reverse}
+  \end{multicols*}
+}{}
+\backmatter
+\IfFileExists{chapters/backmatter.tex}{\input{chapters/backmatter}}{}
+\end{document}

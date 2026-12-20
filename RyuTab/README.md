@@ -1,5 +1,8 @@
 # RyuTab
 
+> **Historical specification:** native nrdb-data lexicon contracts now own the executable semantic model. The document below is retained for migration evidence; use RyuTeX on native snapshots for new publication workflows.
+
+
 **RyuTab** (`Ryukyuan Tabular Schema`) は、語彙・意味・音声を統合的に扱うことを前提とした琉和辞書のデータモデルである。  
 語彙項目・意味・例文を分離した関係データベース構造を基盤としつつ、  
 Excel上での編集を容易にするために一部のテーブルを統合した形式を採用している。

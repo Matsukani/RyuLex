@@ -1,5 +1,8 @@
 # RyuTeX: a LaTeX template for Ryukyuan–Japanese dictionaries
 
+> **Historical demonstration template:** for the integrated native snapshot renderer, installation and built-in proof template see the [current RyuLex README](../README.md) and [typesetting guide](../docs/kumiban.md). The original demonstration below remains unchanged as reference.
+
+
 **Version:** v1.0  
 **Status:** Stable initial release  
 **Last updated:** 2026-03

@@ -1,5 +1,8 @@
 # tab2tex.py
 
+> **Legacy Excel converter:** retained until project acceptance and explicit retirement; new work should use [native snapshot typesetting](../../docs/kumiban.md).
+
+
 `tab2tex.py` converts RyuTab-formatted Excel data into TeX source for the RyuTeX template.
 
 It can generate:
