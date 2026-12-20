@@ -50,7 +50,7 @@ phonetic = "lxs.transcription2"
 translation = "lxs.translation_jp"
 """
 
-def fixture(root, *, examples=True, missing_reading=False):
+def fixture(root, *, examples=True, missing_reading=False, missing_example_kana=True):
 	src = root / "source"
 	src.mkdir()
 	(src / "lx.tsv").write_text("id\tdia\tkana\tform\tcat\n2\t39\tいー\ti:\t植物\n1\t39\tあー\ta:\t名物\n", encoding="utf-8")
@@ -68,7 +68,7 @@ def fixture(root, *, examples=True, missing_reading=False):
 			"mn":{"sheet":"mn","fields":{"id":"id","parent_id":"lx","meaning_number":"nb","meaning_jp":"gloss","meaning_reading":"reading","meaning_ruby":"ruby","notes":"notes","explanation_jp":"comment"},"fields_extension":{"private_memo":"private"}},
 		}}
 	if examples:
-		(src / "ex.tsv").write_text("id\tmn\tkana\tform\tjp\n32\t10\tアー　ヌ\ta:\t例二\n31\t10\tアー\ta:\t例一\n33\t11\t\tka\t例三\n", encoding="utf-8")
+		(src / "ex.tsv").write_text("id\tmn\tkana\tform\tjp\n32\t10\tアー　ヌ\ta:\t例二\n31\t10\tアー\ta:\t例一\n33\t11\t" + ("" if missing_example_kana else "カー") + "\tka\t例三\n", encoding="utf-8")
 		doc["components"]["lxs"] = {"sheet":"ex","fields":{"id":"id","parent_id":"mn","transcription1":"kana","transcription2":"form","translation_jp":"jp"}}
 	contract = root / "contract.json"
 	contract.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
@@ -213,3 +213,57 @@ def test_local_template_and_symlink_protection(tmp_path):
 	(template/"bad.tex").symlink_to(settings)
 	with pytest.raises(ValueError,match="symlink"):
 		build(version,settings,replace=True)
+
+
+def test_legacy_macros(tmp_path):
+	version, settings, _ = fixture(tmp_path, missing_example_kana=False)
+	# Exercise every newer annotation command using valid fixture fields.
+	config = settings.read_text().replace('notes = "mn.notes"', 'notes = "mn.notes"\ngrammar = "mn.notes"\nmeta = "mn.meaning_reading"')
+	config = config.replace('translation = "lxs.translation_jp"', 'translation = "lxs.translation_jp"\nmeta = "lxs.translation_jp"')
+	settings.write_text(config + '\n[output]\ninclude_explanation_meta=true\n')
+	modern = build(version, settings, reverse=True)
+	modern_tex = (Path(modern["path"]) / "entries.tex").read_text()
+	for macro in ("RyuExample", "RyuExampleMeta", "RyuGrammar", "RyuMeaningNote", "RyuExplanationMeta"):
+		assert ("\\" + macro + "{") in modern_tex
+	settings.write_text(settings.read_text().replace(r"\ws{}", r"\s{}") + 'macro_style="legacy"\n')
+	legacy = build(version, settings, reverse=True, replace=True)
+	tex = (Path(legacy["path"]) / "entries.tex").read_text()
+	assert r"\Ryu" not in tex
+	assert r"\reibun{あー\s{}ぬ}{例二}" in tex
+	assert r"\reibun{かー}{例三}" in tex
+	assert "［文法］語義一" in tex and "［語義一］" in tex
+	assert "［あわ］" in tex and "［例一］" in tex
+	assert tex.count(r"\reibun{") == 3
+	assert legacy["entry_counts"] == modern["entry_counts"]
+	assert legacy["reverse_entries"] == modern["reverse_entries"]
+	assert r"\providecommand{\s}{\ws}" in (Path(legacy["path"]) / "settings/d_commands.tex").read_text()
+
+
+def test_legacy_rejects_phonetic_fallback(tmp_path):
+	version, settings, _ = fixture(tmp_path)
+	old = build(version, settings)
+	out = Path(old["path"])
+	before = (out / "entries.tex").read_bytes()
+	settings.write_text(settings.read_text() + '\n[output]\nmacro_style="legacy"\n')
+	with pytest.raises(ValueError, match="lxs.id=33"):
+		build(version, settings, replace=True)
+	assert (out / "entries.tex").read_bytes() == before
+	# Reverse-only does not render examples.
+	assert build(version, settings, entries=False, reverse=True, output=tmp_path/"reverse")["reverse_entries"] == 3
+
+
+def test_legacy_rejects_requested_example_phonetic(tmp_path):
+	version, settings, _ = fixture(tmp_path, missing_example_kana=False)
+	settings.write_text(settings.read_text() + '\n[output]\nmacro_style="legacy"\ninclude_example_phonetic=true\n')
+	with pytest.raises(ValueError, match="lxs.id=31"):
+		build(version, settings)
+	assert not (settings.parent/"build").exists()
+
+
+@pytest.mark.parametrize("style", ['"unknown"', "true"])
+def test_invalid_macro_style(tmp_path, style):
+	version, settings, _ = fixture(tmp_path, examples=False)
+	settings.write_text(settings.read_text() + '\n[output]\nmacro_style=' + style + '\n')
+	with pytest.raises(ValueError, match="Invalid output configuration"):
+		build(version, settings)
+	assert not (settings.parent/"build").exists()

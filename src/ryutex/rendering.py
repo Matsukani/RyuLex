@@ -21,6 +21,7 @@ def order(row, mapping):
 def render_entries(data, config, profile, *, entry_id=None):
 	head, mn, ex = (config.get(k, {}) for k in ("headword", "meaning", "example"))
 	options = config.get("output", {})
+	legacy = options.get("macro_style", "ryutex") == "legacy"
 	sorting = config.get("sorting", {})
 	ignore = compile_ignorable_for_sort(sorting.get("ignorable_chars", ""))
 	lexemes = [r for r in data.tables["lx"] if entry_id is None or r["id"] == entry_id]
@@ -66,12 +67,15 @@ def render_entries(data, config, profile, *, entry_id=None):
 			meta = value(meaning, mn, "meta")
 			grammar = value(meaning, mn, "grammar")
 			if meta and options.get("include_explanation_meta", False):
-				expl = r"\RyuExplanationMeta{" + tex_escape(meta) + "}" + expl
+				label = "［" + tex_escape(meta) + "］" if legacy else r"\RyuExplanationMeta{" + tex_escape(meta) + "}"
+				expl = label + expl
 			if grammar and options.get("include_grammar", True):
-				expl += (r"\enspace " if expl else "") + r"\RyuGrammar{" + render_jp_prose(grammar, profile) + "}"
+				label = "［文法］" + render_jp_prose(grammar, profile) if legacy else r"\RyuGrammar{" + render_jp_prose(grammar, profile) + "}"
+				expl += (r"\enspace " if expl else "") + label
 			notes = value(meaning, mn, "notes")
 			if notes:
-				expl += (r"\enspace " if expl else "") + r"\RyuMeaningNote{" + render_jp_prose(notes, profile) + "}"
+				label = "［" + render_jp_prose(notes, profile) + "］" if legacy else r"\RyuMeaningNote{" + render_jp_prose(notes, profile) + "}"
+				expl += (r"\enspace " if expl else "") + label
 			if not gloss_raw and not ruby and not expl:
 				notices.append({"kind": "mn", "id": meaning["id"], "issue": "empty_gloss_and_explanation"})
 			examples = []
@@ -96,8 +100,14 @@ def render_entries(data, config, profile, *, entry_id=None):
 						raise ValueError("Example has no printable transcription: " + str(example["id"]))
 					ipa = tex_escape(phonetic) if options.get("include_example_phonetic", False) or not k else ""
 					if options.get("include_example_meta", True) and value(example, ex, "meta"):
-						examples.append(r"\RyuExampleMeta{" + render_jp_prose(value(example, ex, "meta"), profile) + "}")
-					examples.append(r"\RyuExample{" + render_ryu(k, profile, "example") + "}{" + ipa + "}{" + render_jp_prose(jp, profile) + "}")
+						label = render_jp_prose(value(example, ex, "meta"), profile)
+						examples.append("［" + label + "］" if legacy else r"\RyuExampleMeta{" + label + "}")
+					if legacy:
+						if ipa:
+							raise ValueError("Legacy \\reibun cannot print phonetic transcription: lxs.id=" + str(example["id"]) + "; use output.macro_style=ryutex")
+						examples.append(r"\reibun{" + render_ryu(k, profile, "example") + "}{" + render_jp_prose(jp, profile) + "}")
+					else:
+						examples.append(r"\RyuExample{" + render_ryu(k, profile, "example") + "}{" + ipa + "}{" + render_jp_prose(jp, profile) + "}")
 					stats["examples"] += 1
 			else:
 				stats["examples_omitted_by_configuration"] += len(related)

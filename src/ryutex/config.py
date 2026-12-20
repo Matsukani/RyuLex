@@ -45,8 +45,10 @@ def load_config(path, data, *, entries=True, reverse=False, content=None):
 		raise ValueError("Invalid sorting configuration")
 	text(sorting.get("ignorable_chars", ""), "sorting.ignorable_chars")
 	check_ref(sorting.get("field", config["headword"]["kana"]), "lx")
-	options = checked("output", config.get("output", {}), {"include_examples", "include_example_phonetic", "include_example_meta", "include_grammar", "include_explanation_meta", "reverse_missing_readings"})
-	if options.get("reverse_missing_readings", "error") not in ("error", "skip") or any(not isinstance(v, bool) for k,v in options.items() if k != "reverse_missing_readings"):
+	options = checked("output", config.get("output", {}), {"include_examples", "include_example_phonetic", "include_example_meta", "include_grammar", "include_explanation_meta", "reverse_missing_readings", "macro_style"})
+	if (options.get("reverse_missing_readings", "error") not in ("error", "skip")
+		or options.get("macro_style", "ryutex") not in ("ryutex", "legacy")
+		or any(not isinstance(v, bool) for k,v in options.items() if k not in ("reverse_missing_readings", "macro_style"))):
 		raise ValueError("Invalid output configuration")
 	if entries and options.get("include_examples", True) and data.tables.get("lxs") and not ({"kana", "phonetic"} & config.get("example", {}).keys()):
 		raise ValueError("Examples present: map example.kana or example.phonetic, or explicitly omit examples")

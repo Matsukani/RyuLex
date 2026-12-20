@@ -43,3 +43,27 @@ appearance require a configured TeX environment in RY.4.
 Next: configure Ohama v001 under its own kumiban directory, create draft
 TeX and PDF, inspect output, then compare Yabu. Approve project note scope,
 exact pitch style, and any output differences before legacy retirement.
+
+
+## RY.4.1 Ohama macro compatibility — 2026-12-20
+
+Owner's first Overleaf import exposed undefined `\RyuExample` in the
+existing Ohama template. Add explicit `output.macro_style = "legacy"`;
+the generic `ryutex` default remains unchanged. Legacy rendering uses
+`\reibun`, expands the four new annotation labels as ordinary markup,
+and stops on phonetic output that the two-argument command cannot express.
+Meaning notes retain their mn scope. The bundled template supplies a
+non-overriding alias for the old configurable `\s` spacing command.
+
+Verification: baseline 10 passed/1 optional PDF skip; after compatibility
+fix, 15 passed/1 skip (Python 3.12). Real-snapshot TeX test used a temporary
+byte-verified copy of lg-yaeyama main `2df5548`, Ohama v001; all eight
+snapshot blobs matched the repository and nrdb-data verified the snapshot.
+Legacy settings using dictionary kana and `\s{}` produced 2,541 lexemes,
+2,621 meanings and 272 legacy examples (zero omitted, no new Ryu macros);
+one existing warning (mn.id=2744, empty gloss/explanation). No populated
+meaning notes in this snapshot. Strict reverse index: 2,506 entries,
+zero warnings. No actual Overleaf/PDF compilation performed by Chappy;
+owner needs to inspect layout and compilation; Yabu acceptance remains
+pending. No research repository, contract, snapshot or legacy converter
+modified.

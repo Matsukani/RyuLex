@@ -70,6 +70,7 @@ label_tex = '\acc{}'
 
 [output]
 include_examples = true
+macro_style = "ryutex"
 reverse_missing_readings = "error"
 
 [template]
@@ -95,7 +96,7 @@ are a reason to change the canonical data model.
 | example (lxs) | kana, phonetic, translation, meta, order; one transcription binding required when printing populated lxs |
 | tail (lx) | note, allomorph, synonym |
 | sorting | field (defaults to headword.kana), method=gojuon, ignorable_chars, headletters (default true), headletter_mode=auto/hiragana |
-| output | include_examples (true), include_example_phonetic (false unless kana missing), include_example_meta (true), include_grammar (true), include_explanation_meta (false), reverse_missing_readings=error/skip |
+| output | include_examples (true), include_example_phonetic (false unless kana missing), include_example_meta (true), include_grammar (true), include_explanation_meta (false), macro_style=ryutex/legacy (default ryutex), reverse_missing_readings=error/skip |
 | template | name=default or path to a trusted directory relative to settings |
 | document | title (defaults to dataset title/name), author, date |
 
@@ -130,15 +131,50 @@ meaning IDs in the report. No reading is guessed.
   Regex rules use `[[orthography.rules]]` with pattern and literal replacement
   (trusted TeX); `[[orthography.enclosures]]` uses pattern and command name
   and escapes the captured source. No recursive rewrite or raw source TeX.
-- Use `\ws{}` for the shared spacing macro instead of the Ohama legacy
-  project-specific `\s{}`. The default supplies draft `\fpitch` and
-  `\acc`; exact appearance still requires dictionary proof review.
+- Use `\ws{}` for the shared spacing macro in new projects. Retain
+  `"　" = '\s{}'` in orthography.replacements if the existing project
+  uses the Ohama legacy spacing macro. The bundled proof supplies a
+  fallback alias to `\ws`, not a redefinition of the project typography.
+  The default supplies draft `\fpitch` and `\acc`; exact appearance
+  still requires dictionary proof review.
 
 Example local settings and templates are trusted editor inputs, not arbitrary
 untrusted TeX. Do not run publication builds with unreviewed templates or
 trusted replacement snippets obtained from unknown sources. TeX source
 data itself is escaped; `-no-shell-escape` is used for compilation but is
 not a general sandbox.
+
+## Existing Overleaf templates (legacy macro interface)
+
+New projects use `output.macro_style = "ryutex"` (the default), including
+`\RyuExample{kana}{phonetic}{translation}`. For the original RyuLex/Ohama
+template, set the following in the existing TOML sections:
+
+```toml
+[orthography.replacements]
+"　" = '\s{}'
+
+[output]
+macro_style = "legacy"
+include_example_phonetic = false
+```
+
+This emits `\reibun{kana}{translation}`. If a selected example needs a
+phonetic-only fallback or explicitly requested phonetic output, the build
+fails with its lxs.id instead of dropping the transcription or emitting
+a macro unknown to the legacy template. Grammar, explanation/example meta
+and meaning notes use the literal labels of the generic macros instead
+of requiring those new commands. Meaning notes remain in their own sense;
+the old first-encountered-row entry-tail behavior is not reinstated.
+Reverse rendering, semantic slots, orthography and protection of generated
+packages are unchanged. This option selects macro vocabulary, not an old
+data parser or byte-for-byte rendering parity. Use the project's own
+orthography replacement and pitch commands as appropriate.
+
+In Overleaf, replace only the generated entries.tex and/or reverse.tex;
+do not replace established project settings or layout files. Both modes
+can still produce a standalone package. Yabu-specific macro/template
+parity remains a separate RY.4.2 acceptance item.
 
 ## Build outputs and PDF
 

@@ -57,6 +57,9 @@ ryutex build --snapshot data/snapshots/v001 --settings kumiban/kumiban.toml
 Default builds contain forward entries; select reverse only with
 `--reverse`, or both with `--entries --reverse`. TeX-only builds require no
 local TeX installation. PDF compilation uses locally installed LuaLaTeX.
+For an existing original RyuLex/Ohama Overleaf template, set
+`output.macro_style = "legacy"` (emits `\reibun` instead of
+`\RyuExample`); retain the project-specific orthography settings.
 Outputs default to the settings directory's `build/SNAPSHOT_ID/` and refuse
 replacement unless explicitly requested and the existing package is unchanged.
 
