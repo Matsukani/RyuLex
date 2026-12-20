@@ -190,6 +190,17 @@ settings directory's `build/SNAPSHOT_ID` (with `-entry-ID` for previews).
   settings, template and output hashes, counts, stable-record warnings.
   Raw source warnings are not copied; inspect the original snapshot for them.
 - `main.pdf` and compiler artifacts if requested.
+- With `--date-stamped`, additionally `entries_YYMMDD.tex` and/or
+  `reverse_YYMMDD.tex` (only the selected outputs), byte-identical to
+  the standard files. The suffix is the machine-local date at build time,
+  not the snapshot date. The original filenames remain available to the
+  bundled or custom template; the build report records the dated filenames
+  and hashes. No dated file is added without the option.
+
+Example: `ryutex build DATASET --settings kumiban/kumiban.toml --entries --reverse --date-stamped`.
+Same directory and replacement protection apply: a subsequent `--replace`
+replaces the entire previous package (including its old dated copies).
+Use a separate `-o` directory to retain multiple dated builds.
 
 Generated files are not authoritative editorial sources. Use a separate output
 directory for hand-edited TeX or update the settings and template. `--replace`

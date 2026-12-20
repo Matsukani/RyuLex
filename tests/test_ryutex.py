@@ -267,3 +267,67 @@ def test_invalid_macro_style(tmp_path, style):
 	with pytest.raises(ValueError, match="Invalid output configuration"):
 		build(version, settings)
 	assert not (settings.parent/"build").exists()
+
+
+@pytest.fixture
+def fixed_build_date(monkeypatch):
+	from datetime import date
+	from importlib import import_module
+
+	class BuildDate(date):
+		@classmethod
+		def today(cls):
+			return cls(2026, 12, 20)
+
+	monkeypatch.setattr(import_module("ryutex.build"), "date", BuildDate)
+
+
+@pytest.mark.parametrize("selection,stems", [
+	([], ("entries",)),
+	(["--reverse"], ("reverse",)),
+	(["--entries", "--reverse"], ("entries", "reverse")),
+])
+def test_date_stamped_files(tmp_path, fixed_build_date, selection, stems):
+	version, settings, _ = fixture(tmp_path)
+	assert main(["build", "--snapshot", str(version), "--settings", str(settings), "--date-stamped", *selection]) == 0
+	out = settings.parent / "build/v001"
+	report = json.loads((out / "build_report.json").read_text())
+	assert report["date_stamp"] == "261220"
+	assert report["date_stamped_files"] == [stem + "_261220.tex" for stem in stems]
+	for stem in ("entries", "reverse"):
+		original = stem + ".tex"
+		dated = stem + "_261220.tex"
+		if stem in stems:
+			assert (out / dated).read_bytes() == (out / original).read_bytes()
+			assert report["files"][dated] == report["files"][original]
+		else:
+			assert not (out / dated).exists() and not (out / original).exists()
+	assert (out / "main.tex").is_file()
+
+
+def test_date_stamped_replacement(tmp_path, fixed_build_date):
+	version, settings, _ = fixture(tmp_path)
+	report = build(version, settings)
+	out = Path(report["path"])
+	assert not list(out.glob("entries_*.tex"))
+	build(version, settings, date_stamped=True, replace=True)
+	dated = out / "entries_261220.tex"
+	assert dated.is_file()
+	dated.write_text("manual edit")
+	with pytest.raises(ValueError, match="Output exists"):
+		build(version, settings, date_stamped=True, replace=True)
+	assert dated.read_text() == "manual edit"
+
+
+def test_date_stamped_template_collision(tmp_path, fixed_build_date):
+	version, settings, _ = fixture(tmp_path)
+	template = settings.parent / "ryutex"
+	template.mkdir()
+	(template / "main.tex").write_text(r"\input{entries}")
+	collision = template / "entries_261220.tex"
+	collision.write_text("trusted template resource")
+	settings.write_text(settings.read_text() + '\n[template]\npath="ryutex"\n')
+	with pytest.raises(ValueError, match="Template contains reserved output: entries_261220.tex"):
+		build(version, settings, date_stamped=True)
+	assert collision.read_text() == "trusted template resource"
+	assert not (settings.parent / "build/v001").exists()

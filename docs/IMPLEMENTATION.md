@@ -67,3 +67,22 @@ zero warnings. No actual Overleaf/PDF compilation performed by Chappy;
 owner needs to inspect layout and compilation; Yabu acceptance remains
 pending. No research repository, contract, snapshot or legacy converter
 modified.
+
+
+## RY.4.1 — date-stamped Overleaf exports (2026-12-20)
+
+Owner requested a date suffix for exported TeX files. `ryutex build
+--date-stamped` adds byte-identical copies of the selected standard outputs
+with the local build-date suffix YYMMDD, without changing snapshot identity,
+output selection, template references, or the default build behavior.
+The build report lists the dated files and includes their hashes; a
+custom template collision is refused. Replacement remains whole-package
+and protects edited dated files. No change to semantic contracts, renderer,
+or template files. Tests: 20 passed, 1 optional PDF smoke skipped (Python
+3.12); CLI selection (entries, reverse, both), fixed local date, content and
+report parity, unchanged default, guarded replacement, and collision check.
+The verified Ohama v001 scratch snapshot also built successfully: 2,541
+lexemes, 2,621 meanings, 272 examples, 2,506 reverse entries; one existing
+warning. Both date-stamped files matched canonical files byte-for-byte.
+The owner confirmed the preceding compatibility build; actual Overleaf
+compilation/visual acceptance remains unverified.

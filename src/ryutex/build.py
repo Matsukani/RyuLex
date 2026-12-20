@@ -1,4 +1,5 @@
 """Create a local proof package; never edit the snapshot or an edited output."""
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -41,7 +42,7 @@ def replaceable(path):
 	except (OSError, ValueError, TypeError, KeyError):
 		return False
 
-def copy_template(template, work):
+def copy_template(template, work, *, reserved=()):
 	if template.is_symlink() or not template.is_dir():
 		raise ValueError("Template directory is missing or a symlink: " + str(template))
 	for path in sorted(template.rglob("*")):
@@ -50,7 +51,7 @@ def copy_template(template, work):
 		if not path.is_file():
 			continue
 		rel = path.relative_to(template)
-		if rel.as_posix() in {"entries.tex", "reverse.tex", "document.tex", "kumiban.toml", "build_report.json", "main.pdf"}:
+		if rel.as_posix() in {"entries.tex", "reverse.tex", "document.tex", "kumiban.toml", "build_report.json", "main.pdf"} or rel.as_posix() in reserved:
 			raise ValueError("Template contains reserved output: " + str(rel))
 		if path.suffix.lower() not in TEMPLATE_EXTENSIONS and path.name != "LICENSE.RyuLex":
 			continue
@@ -77,7 +78,7 @@ def validate_dest(dest, snapshot, settings, template, replace):
 	if dest.exists() and (not replace or not replaceable(dest)):
 		raise ValueError("Output exists; choose a new directory or --replace an unchanged generated package")
 
-def build(snapshot, settings, *, output=None, entries=True, reverse=False, entry_id=None, replace=False, pdf=False):
+def build(snapshot, settings, *, output=None, entries=True, reverse=False, entry_id=None, replace=False, pdf=False, date_stamped=False):
 	if not entries and not reverse:
 		raise ValueError("Select entries or reverse index")
 	snapshot = Path(snapshot).resolve()
@@ -119,6 +120,15 @@ def build(snapshot, settings, *, output=None, entries=True, reverse=False, entry
 	if reverse:
 		results["reverse.tex"], report["reverse_entries"], warnings = render_reverse(data, config, profile, entry_id=entry_id)
 		report["warnings"].extend(warnings)
+	if date_stamped:
+		stamp = date.today().strftime("%y%m%d")
+		report["date_stamp"] = stamp
+		report["date_stamped_files"] = []
+		for stem in ("entries", "reverse"):
+			if stem + ".tex" in results:
+				name = stem + "_" + stamp + ".tex"
+				results[name] = results[stem + ".tex"]
+				report["date_stamped_files"].append(name)
 	doc = config.get("document", {})
 	results["document.tex"] = "\n".join("\\" + key + "{" + tex_escape(doc.get(key, fallback)) + "}" for key, fallback in (
 		("title", data.metadata.get("title") or data.metadata.get("dataset_name") or "辞典"),
@@ -127,7 +137,7 @@ def build(snapshot, settings, *, output=None, entries=True, reverse=False, entry
 	with TemporaryDirectory(prefix=".ryutex-", dir=dest.parent) as temp:
 		work = Path(temp) / "package"
 		work.mkdir()
-		report["template_files"] = copy_template(template, work)
+		report["template_files"] = copy_template(template, work, reserved=results)
 		for name, value in results.items():
 			(work / name).write_text(value, encoding="utf-8")
 		(work / "kumiban.toml").write_bytes(settings_bytes)

@@ -21,6 +21,7 @@ def parser():
 	b.add_argument("-o", "--output", type=Path, help="New build directory; default SETTINGS_DIR/build/SNAPSHOT_ID.")
 	b.add_argument("--entries", action="store_true", help="Generate forward entries (default when no output selection supplied).")
 	b.add_argument("--reverse", action="store_true", help="Generate reverse index; use with --entries for both.")
+	b.add_argument("--date-stamped", action="store_true", help="Also write selected TeX files with a local YYMMDD date suffix for Overleaf.")
 	b.add_argument("--entry-id", type=int, help="Preview a single stable lexeme ID.")
 	b.add_argument("--pdf", action="store_true", help="Compile the proof using locally installed LuaLaTeX (two passes; no shell escape).")
 	b.add_argument("--replace", action="store_true", help="Replace only an unchanged prior RyuTeX package; never overwrite edited files.")
@@ -36,7 +37,7 @@ def main(argv=None):
 		p.error("--registry and --version require a dataset alias")
 	try:
 		path = args.snapshot or locate(args.dataset, registry=args.registry, version=args.version or "latest")
-		report = build(path, args.settings, output=args.output, entries=args.entries or not args.reverse, reverse=args.reverse, entry_id=args.entry_id, replace=args.replace, pdf=args.pdf)
+		report = build(path, args.settings, output=args.output, entries=args.entries or not args.reverse, reverse=args.reverse, entry_id=args.entry_id, replace=args.replace, pdf=args.pdf, date_stamped=args.date_stamped)
 	except (ValueError, OSError, re.error, subprocess.SubprocessError) as exc:
 		print("error: " + str(exc), file=sys.stderr)
 		return 1
@@ -49,6 +50,8 @@ def main(argv=None):
 			print("Entries: " + str(report["entry_counts"]))
 		if "reverse_entries" in report:
 			print("Reverse entries: " + str(report["reverse_entries"]))
+		if report.get("date_stamped_files"):
+			print("Date-stamped files: " + ", ".join(report["date_stamped_files"]))
 		print("Build warnings: " + str(len(report["warnings"])))
 		print("Original validation: " + report["original_validation_scope"])
 		print("Build report: build_report.json")
