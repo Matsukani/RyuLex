@@ -88,3 +88,9 @@ MIT for code and templates unless otherwise specified. Dictionary data,
 references, and generated dictionary content retain their own rights.
 
 Kenan Celik — https://researchmap.jp/miyako
+
+## Software version
+
+Run `ryutex --version` in the active environment. Reinstall editable checkouts after metadata or entry point changes. The distribution and command are `ryutex`. Install the sibling Data checkout with this package. The root version flag reports software. The option on `build` continues to select the dataset snapshot.
+
+The [suite policy](https://github.com/Matsukani/nrdb-dev/blob/main/AGENTS.md#versioning-and-dependencies) distinguishes software versions from scientific inputs and deployment records.

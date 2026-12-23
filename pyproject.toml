@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ryutex"
-version = "0.1.0"
+version = "0.2.0"
 description = "Native NRDB snapshot dictionary typesetting"
 requires-python = ">=3.11"
 license = {text = "MIT"}
-# nrdb-data is a suite dependency installed from the known local checkout.
+dependencies = ["nrdb-data>=0.2.0,<0.3"]
 
 [project.scripts]
 ryutex = "ryutex.cli:main"

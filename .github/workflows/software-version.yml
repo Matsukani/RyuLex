@@ -1,0 +1,48 @@
+# Vendored from Matsukani/nrdb-tools versions/0.1.0. Keep byte-identical to versions/release.yml.
+name: Software version
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Check release identity and distribution metadata
+        shell: bash
+        run: |
+          python -m pip install packaging
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          python -m pip install --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          python - <<'PY'
+          from importlib import metadata
+          from pathlib import Path
+          import os, subprocess, tomllib
+          from packaging.version import Version
+
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          dist = metadata.distribution(project["name"])
+          current = Version(project["version"])
+          if dist.version != project["version"] or current.epoch or current.local or len(current.release) != 3:
+          	raise SystemExit("Check the three-part package version and the built wheel")
+          scripts = {e.name: e.value for e in dist.entry_points if e.group == "console_scripts"}
+          if scripts != project.get("scripts", {}):
+          	raise SystemExit("Wheel entry points differ from pyproject.toml")
+          ref = os.environ["GITHUB_REF"]
+          tag = "v" + dist.version
+          if ref.startswith("refs/tags/v") and (ref != "refs/tags/" + tag or current.is_prerelease):
+          	raise SystemExit(f"Expected stable release tag {tag}")
+          tags = subprocess.check_output(["git", "tag", "--list", "--merged", "HEAD", "v[0-9]*.[0-9]*.[0-9]*"], text=True)
+          for prior in tags.splitlines():
+          	if Version(prior[1:]) < current:
+          		continue
+          	if subprocess.run(["git", "diff", "--quiet", prior, "HEAD", "--", "src", "pyproject.toml"]).returncode:
+          		raise SystemExit(f"Software changed since {prior}. Advance the development version.")
+          print(dist.name, dist.version, sorted(scripts))
+          PY

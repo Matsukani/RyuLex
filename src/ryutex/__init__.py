@@ -1,4 +1,9 @@
 """Native dictionary publication from verified NRDB snapshots."""
-__version__ = "0.1.0"
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+	__version__ = version("ryutex")
+except PackageNotFoundError:
+	__version__ = "uninstalled"
 
 from .build import build

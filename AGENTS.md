@@ -17,3 +17,7 @@ Preserve source data, author attribution, existing project macros and editorial 
 ## Research literature (mandatory)
 
 Before relevant scientific or methodological discussion, design, experiment or implementation, consult `docs/literature.md` if present and search primary sources when necessary. During authorized work, create it if absent and record newly relevant literature even when no code changes follow. Each entry must include a stable citation key, authors/year/title/venue, DOI or authoritative link, searchable keywords, short summary of the actual contribution, and local relevance and limitations. Verify details against the source; identify publication type and abstract-only consultation, distinguish external evidence from local hypotheses or validated results, and deduplicate existing entries. Cross-link relevant design/history documentation rather than duplicating it. Follow the [suite instructions](https://github.com/Matsukani/nrdb-dev/blob/main/AGENTS.md); read-only tasks authorize no edits, and any blocked literature update must be reported.
+
+## Software versions
+
+Apply the [suite version and dependency rules](https://github.com/Matsukani/nrdb-dev/blob/main/AGENTS.md#versioning-and-dependencies) before proposing changes and before release. Record the version decision, affected consumers, checks and rollout in the development record.
